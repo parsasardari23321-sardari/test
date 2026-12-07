@@ -1,0 +1,379 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>پنل مدیریت کاربران | سامانه مدیریت کاربران</title>
+
+    <link rel="stylesheet" href="{% static 'app1/css/dashboard.css' %}">
+</head>
+
+<body>
+
+    <div class="dashboard">
+
+        <!-- هدر -->
+        <header class="dashboard-header">
+
+            <div class="logo">
+                <div class="logo-icon">👥</div>
+                <h1>پنل مدیریت کاربران</h1>
+            </div>
+
+            <div class="header-actions">
+                <a href="index.html" class="btn btn-outline btn-sm">
+                    ثبت‌نام جدید
+                </a>
+            </div>
+
+        </header>
+
+
+        <!-- محتوای اصلی -->
+        <main class="dashboard-main">
+
+            <!-- آمار کاربران -->
+            <div class="stats-grid">
+
+                <div class="stat-card">
+                    <div class="stat-icon blue">👥</div>
+                    <div class="stat-info">
+                        <h3 id="totalUsers">0</h3>
+                        <p>تعداد کل کاربران</p>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon green">📅</div>
+                    <div class="stat-info">
+                        <h3 id="monthUsers">0</h3>
+                        <p>ثبت‌نام‌های این ماه</p>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon orange">✨</div>
+                    <div class="stat-info">
+                        <h3 id="todayUsers">0</h3>
+                        <p>ثبت‌نام‌های امروز</p>
+                    </div>
+                </div>
+
+            </div>
+
+
+            <!-- نوار ابزار -->
+            <div class="table-toolbar">
+
+                <div class="search-box">
+                    <span class="search-icon">🔍</span>
+
+                    <input
+                        type="text"
+                        id="searchInput"
+                        placeholder="جستجو بر اساس نام، تلفن یا کد ملی..."
+                    >
+                </div>
+
+                <button class="btn btn-primary" id="addUserBtn">
+                    ➕ افزودن کاربر
+                </button>
+
+            </div>
+
+
+            <!-- جدول کاربران -->
+            <div class="table-container">
+
+                <div class="table-wrapper">
+
+                    <table>
+
+                        <thead>
+                            <tr>
+                                <th>تصویر</th>
+                                <th>نام</th>
+                                <th>نام خانوادگی</th>
+                                <th>شماره تلفن</th>
+                                <th>کد ملی</th>
+                                <th>تاریخ ثبت‌نام</th>
+                                <th>عملیات</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="usersTableBody">
+                            <!-- کاربران با جاوااسکریپت نمایش داده می‌شوند -->
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+
+                <!-- حالت خالی -->
+                <div class="empty-state" id="emptyState" style="display: none;">
+
+                    <div style="font-size: 3rem; margin-bottom: 12px;">
+                        📭
+                    </div>
+
+                    <p>هنوز کاربری ثبت نشده است</p>
+
+                </div>
+
+
+                <!-- صفحه‌بندی -->
+                <div class="pagination" id="pagination" style="display: none;">
+
+                    <div class="pagination-info" id="paginationInfo"></div>
+
+                    <div class="pagination-controls" id="paginationControls"></div>
+
+                </div>
+
+            </div>
+
+        </main>
+
+    </div>
+
+
+
+    <!-- مودال مشاهده کاربر -->
+    <div class="modal-overlay" id="viewModal">
+
+        <div class="modal">
+
+            <div class="modal-header">
+
+                <h2>جزئیات کاربر</h2>
+
+                <button class="modal-close" id="closeViewModal">
+                    ✕
+                </button>
+
+            </div>
+
+            <div class="modal-body" id="viewModalBody">
+                <!-- اطلاعات کاربر -->
+            </div>
+
+            <div class="modal-footer">
+
+                <button class="btn btn-outline" id="closeViewBtn">
+                    بستن
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+
+    <!-- مودال افزودن و ویرایش کاربر -->
+    <div class="modal-overlay" id="formModal">
+
+        <div class="modal">
+
+            <div class="modal-header">
+
+                <h2 id="formModalTitle">
+                    افزودن کاربر جدید
+                </h2>
+
+                <button class="modal-close" id="closeFormModal">
+                    ✕
+                </button>
+
+            </div>
+
+
+            <div class="modal-body">
+
+                <form id="userForm" novalidate>
+
+                    <!-- تصویر پروفایل -->
+                    <div class="avatar-upload">
+
+                        <div class="avatar-preview" id="formAvatarPreview">
+                            <span class="placeholder-icon">👤</span>
+                        </div>
+
+                        <label class="upload-btn" for="formProfileImage">
+                            انتخاب تصویر پروفایل
+                        </label>
+
+                        <input
+                            type="file"
+                            id="formProfileImage"
+                            accept="image/*"
+                        >
+
+                        <div class="error-message" id="formImageError"></div>
+
+                    </div>
+
+
+                    <!-- نام و نام خانوادگی -->
+                    <div class="form-row">
+
+                        <div class="form-group">
+
+                            <label for="formFirstName">
+                                نام <span class="required">*</span>
+                            </label>
+
+                            <input
+                                type="text"
+                                id="formFirstName"
+                                class="form-control"
+                                required
+                            >
+
+                            <div class="error-message" id="formFirstNameError"></div>
+
+                        </div>
+
+
+                        <div class="form-group">
+
+                            <label for="formLastName">
+                                نام خانوادگی <span class="required">*</span>
+                            </label>
+
+                            <input
+                                type="text"
+                                id="formLastName"
+                                class="form-control"
+                                required
+                            >
+
+                            <div class="error-message" id="formLastNameError"></div>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- شماره تلفن -->
+                    <div class="form-group">
+
+                        <label for="formPhone">
+                            شماره تلفن <span class="required">*</span>
+                        </label>
+
+                        <input
+                            type="tel"
+                            id="formPhone"
+                            class="form-control"
+                            maxlength="11"
+                            required
+                        >
+
+                        <div class="error-message" id="formPhoneError"></div>
+
+                    </div>
+
+
+                    <!-- کد ملی -->
+                    <div class="form-group">
+
+                        <label for="formNationalId">
+                            کد ملی <span class="required">*</span>
+                        </label>
+
+                        <input
+                            type="text"
+                            id="formNationalId"
+                            class="form-control"
+                            maxlength="10"
+                            required
+                        >
+
+                        <div class="error-message" id="formNationalIdError"></div>
+
+                    </div>
+
+
+                    <input type="hidden" id="editUserId">
+
+                </form>
+
+            </div>
+
+
+            <div class="modal-footer">
+
+                <button class="btn btn-outline" id="cancelFormBtn">
+                    انصراف
+                </button>
+
+                <button class="btn btn-primary" id="saveUserBtn">
+                    ذخیره
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+
+    <!-- مودال تأیید حذف -->
+    <div class="modal-overlay confirm-modal" id="deleteModal">
+
+        <div class="modal">
+
+            <div class="modal-body" style="padding-top: 32px;">
+
+                <div class="confirm-icon">🗑️</div>
+
+                <h2 style="margin-bottom: 8px; font-size: 1.15rem;">
+                    حذف کاربر
+                </h2>
+
+                <p>
+                    آیا از حذف این کاربر اطمینان دارید؟
+                </p>
+
+                <p class="user-name" id="deleteUserName"></p>
+
+                <p style="font-size: 0.85rem; color: #94a3b8; margin-top: 8px;">
+                    این عمل قابل بازگشت نیست.
+                </p>
+
+            </div>
+
+
+            <div class="modal-footer" style="justify-content: center;">
+
+                <button class="btn btn-outline" id="cancelDeleteBtn">
+                    انصراف
+                </button>
+
+                <button class="btn btn-danger" id="confirmDeleteBtn">
+                    حذف
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- پیام‌های سیستمی -->
+    <div class="toast-container" id="toastContainer"></div>
+
+
+    <!-- JavaScript -->
+    <script src="{% static 'app1/js/dashboard.js' %}"></script>
+
+</body>
+</html>
